@@ -127,3 +127,8 @@ tr.current {
   background: #e6f7ea;
   border-color: #2ecc71;
 }
+
+.component.output {
+  background: #e6f7ea;
+  border-color: #e3211b;
+}
