@@ -12,6 +12,8 @@ const GATES = {
 
 const TOOLS = ["INPUT", "AND", "OR", "NOT", "NAND", "NOR", "XOR", "OUTPUT"];
 
+const bit = (v) => (v ? 1 : 0);
+
 const LogicGates = () => {
   const [components, setComponents] = useState([
     { id: 1, type: "INPUT", row: 2, col: 1, value: false },
@@ -36,6 +38,17 @@ const LogicGates = () => {
     if (newComponent.type === "INPUT") newComponent.value = false;
 
     setComponents([...components, newComponent]);
+    setTool(false);
+  };
+
+  const changeValue = (r, col) => {
+    setComponents(
+      components.map((comp) =>
+        comp.row === r && comp.col === col
+          ? { ...comp, value: !comp.value }
+          : comp,
+      ),
+    );
   };
 
   // Create grid
@@ -54,8 +67,13 @@ const LogicGates = () => {
         >
           {/* Add component if it exists */}
           {component && (
-            <div className={`component ${component.type.toLocaleLowerCase()}`}>
-              {component.type}
+            <div
+              className={`component ${component.type.toLowerCase()}`}
+              onClick={component.type === "INPUT" && (() => changeValue(r, c))}
+            >
+              {component.type === "INPUT"
+                ? bit(component.value)
+                : component.type}
             </div>
           )}
         </div>,
