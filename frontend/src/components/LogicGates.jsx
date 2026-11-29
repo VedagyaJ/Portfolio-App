@@ -22,6 +22,17 @@ const TOOLS = [
   "WIRE",
 ];
 
+const MAX_INPUTS = {
+  INPUT: 0,
+  NOT: 1,
+  OUTPUT: 1,
+  AND: 2,
+  OR: 2,
+  NAND: 2,
+  NOR: 2,
+  XOR: 2,
+};
+
 const bit = (v) => (v ? 1 : 0);
 
 const LogicGates = () => {
@@ -36,34 +47,47 @@ const LogicGates = () => {
   const cells = [];
 
   const handleComponentClick = (component) => {
-    // Cancel if connection already exists
-    if (
-      connections.some(
-        (con) => con.from === connectFrom && con.to === component.id,
-      )
-    ) {
-      setConnectFrom(null);
-      return;
-    }
-
     // Check for creating connections
     if (tool === "WIRE") {
+      // Cancel if connection already exists
+      if (
+        connections.some(
+          (con) => con.from === connectFrom && con.to === component.id,
+        )
+      ) {
+        setConnectFrom(null);
+        return;
+      }
+
+      // Cancel if the component already has maximum number of connections
+      const incoming = connections.filter(
+        (conn) => conn.to === component.id,
+      ).length;
+
+      if (connectFrom) {
+        if (incoming >= MAX_INPUTS[component.type]) {
+          setConnectFrom(null);
+          return;
+        }
+      }
+
       // Connect if previous connection point as been chosen and it isn't connecting to an input
       if (connectFrom) {
         if (connectFrom === component.id) return;
-        else if (component.type === "INPUT") {
-          setConnectFrom(null);
-          return;
-        } else createConnection(component.id);
+        else createConnection(component.id, incoming);
         // If previous connection point has not been chosen, then choose it unless it is an output
       } else if (component.type === "OUTPUT") return;
       else setConnectFrom(component.id);
-    } else if (component.type === "INPUT")
-      changeValue(component.row, component.col);
+    }
+
+    if (component.type === "INPUT") changeValue(component.row, component.col);
   };
 
-  const createConnection = (clickedId) => {
-    setConnections([...connections, { from: connectFrom, to: clickedId }]);
+  const createConnection = (clickedId, slot) => {
+    setConnections([
+      ...connections,
+      { from: connectFrom, to: clickedId, slot },
+    ]);
     setConnectFrom(null);
   };
 
