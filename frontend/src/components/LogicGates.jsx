@@ -10,7 +10,17 @@ const GATES = {
   XOR: (a, b) => a !== b,
 };
 
-const TOOLS = ["INPUT", "AND", "OR", "NOT", "NAND", "NOR", "XOR", "OUTPUT"];
+const TOOLS = [
+  "INPUT",
+  "AND",
+  "OR",
+  "NOT",
+  "NAND",
+  "NOR",
+  "XOR",
+  "OUTPUT",
+  "WIRE",
+];
 
 const bit = (v) => (v ? 1 : 0);
 
@@ -20,35 +30,41 @@ const LogicGates = () => {
     { id: 2, type: "AND", row: 3, col: 4 },
   ]);
   const [tool, setTool] = useState(null);
+  const [connectFrom, setConnectFrom] = useState(null); // id of the source
+  const [connections, setConnections] = useState([]);
 
   const cells = [];
 
-  const placeComponent = (r, col) => {
-    // Check if tool is selected or if cell already has a component
-    if (!tool) return;
-    if (components.some((comp) => comp.row === r && comp.col === col)) return;
+  const handleComponentClick = (component) => {
+    // Cancel if connection already exists
+    if (
+      connections.some(
+        (con) => con.from === connectFrom && con.to === component.id,
+      )
+    ) {
+      setConnectFrom(null);
+      return;
+    }
 
-    const newComponent = {
-      id: components.at(-1).id + 1,
-      type: tool,
-      row: r,
-      col,
-    };
-
-    if (newComponent.type === "INPUT") newComponent.value = false;
-
-    setComponents([...components, newComponent]);
-    setTool(false);
+    // Check for creating connections
+    if (tool === "WIRE") {
+      // Connect if previous connection point as been chosen and it isn't connecting to an input
+      if (connectFrom) {
+        if (connectFrom === component.id) return;
+        else if (component.type === "INPUT") {
+          setConnectFrom(null);
+          return;
+        } else createConnection(component.id);
+        // If previous connection point has not been chosen, then choose it unless it is an output
+      } else if (component.type === "OUTPUT") return;
+      else setConnectFrom(component.id);
+    } else if (component.type === "INPUT")
+      changeValue(component.row, component.col);
   };
 
-  const changeValue = (r, col) => {
-    setComponents(
-      components.map((comp) =>
-        comp.row === r && comp.col === col
-          ? { ...comp, value: !comp.value }
-          : comp,
-      ),
-    );
+  const createConnection = (clickedId) => {
+    setConnections([...connections, { from: connectFrom, to: clickedId }]);
+    setConnectFrom(null);
   };
 
   // Create grid
@@ -69,7 +85,7 @@ const LogicGates = () => {
           {component && (
             <div
               className={`component ${component.type.toLowerCase()}`}
-              onClick={component.type === "INPUT" && (() => changeValue(r, c))}
+              onClick={() => handleComponentClick(component)}
             >
               {component.type === "INPUT"
                 ? bit(component.value)
@@ -81,10 +97,44 @@ const LogicGates = () => {
     }
   }
 
+  const placeComponent = (r, col) => {
+    // Check if tool is selected or if cell already has a component
+    if (!tool || tool === "WIRE") return;
+    if (components.some((comp) => comp.row === r && comp.col === col)) return;
+
+    const newComponent = {
+      id: components.at(-1).id + 1,
+      type: tool,
+      row: r,
+      col,
+    };
+
+    if (newComponent.type === "INPUT") newComponent.value = false;
+
+    setComponents([...components, newComponent]);
+    setTool(null);
+  };
+
+  const changeValue = (r, col) => {
+    setComponents(
+      components.map((comp) =>
+        comp.row === r && comp.col === col
+          ? { ...comp, value: !comp.value }
+          : comp,
+      ),
+    );
+  };
+
   return (
     <div>
       <div className="circuit-grid">{cells}</div>
-      <select value={tool} onChange={({ target }) => setTool(target.value)}>
+      <select
+        value={tool}
+        onChange={({ target }) => {
+          setConnectFrom(null);
+          setTool(target.value);
+        }}
+      >
         {TOOLS.map((comp) => (
           <option key={comp} value={comp}>
             {comp}
