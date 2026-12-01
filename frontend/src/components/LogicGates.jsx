@@ -91,6 +91,20 @@ const LogicGates = () => {
     setConnectFrom(null);
   };
 
+  const evaluateOutput = (component) => {
+    const connInputs = connections
+      .filter((conn) => conn.to === component.id)
+      .sort((a, b) => a.slot - b.slot);
+
+    if (component.type === "NOT") {
+      const value = GATES[component.type](connInputs[0]);
+      return value;
+    }
+
+    const value = GATES[component.type](connInputs[0], connInputs[1]);
+    return value;
+  };
+
   // Create grid
   for (let r = 0; r < 8; r++) {
     for (let c = 0; c < 12; c++) {
@@ -165,6 +179,7 @@ const LogicGates = () => {
           </option>
         ))}
       </select>
+      {JSON.stringify(connections)}
     </div>
   );
 };
