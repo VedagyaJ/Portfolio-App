@@ -92,17 +92,19 @@ const LogicGates = () => {
   };
 
   const evaluateOutput = (component) => {
+    // Get inputs of the component in order of slot
     const connInputs = connections
       .filter((conn) => conn.to === component.id)
       .sort((a, b) => a.slot - b.slot);
 
-    if (component.type === "NOT") {
-      const value = GATES[component.type](connInputs[0]);
-      return value;
+    let value = false;
+    if (component.type !== "OUTPUT") {
+      value = GATES[component.type](connInputs[0].value, connInputs[1].value);
+    } else {
+      value = connInputs[0].value;
     }
 
-    const value = GATES[component.type](connInputs[0], connInputs[1]);
-    return value;
+    component.value = value;
   };
 
   // Create grid
