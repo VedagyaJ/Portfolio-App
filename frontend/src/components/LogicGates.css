@@ -132,3 +132,9 @@ tr.current {
   background: #e6f7ea;
   border-color: #e3211b;
 }
+
+.component.on {
+  background: #ffd84d;
+  border-color: #e0a800;
+  box-shadow: 0 0 12px #ffd84d;
+}

@@ -92,19 +92,26 @@ const LogicGates = () => {
   };
 
   const evaluateOutput = (component) => {
+    if (component.type === "INPUT") return component.value;
+
     // Get inputs of the component in order of slot
     const connInputs = connections
       .filter((conn) => conn.to === component.id)
       .sort((a, b) => a.slot - b.slot);
 
-    let value = false;
-    if (component.type !== "OUTPUT") {
-      value = GATES[component.type](connInputs[0].value, connInputs[1].value);
-    } else {
-      value = connInputs[0].value;
-    }
+    // Get value of inputs
+    const inputValues = connInputs.map((conn) => {
+      const source = components.find((comp) => comp.id === conn.from);
+      return evaluateOutput(source);
+    });
 
-    component.value = value;
+    // Unconnected inputs count as 0
+    const first = inputValues[0] ?? false;
+    const second = inputValues[1] ?? false;
+
+    if (component.type === "OUTPUT") return first;
+
+    return GATES[component.type](first, second);
   };
 
   // Create grid
@@ -114,6 +121,7 @@ const LogicGates = () => {
       const component = components.find(
         (comp) => comp.row === r && comp.col === c,
       );
+      const value = component ? evaluateOutput(component) : false;
 
       cells.push(
         <div
@@ -124,11 +132,11 @@ const LogicGates = () => {
           {/* Add component if it exists */}
           {component && (
             <div
-              className={`component ${component.type.toLowerCase()}`}
+              className={`component ${component.type.toLowerCase()}${value && (component.type === "INPUT" || component.type === "OUTPUT") ? " on" : ""}`}
               onClick={() => handleComponentClick(component)}
             >
-              {component.type === "INPUT"
-                ? bit(component.value)
+              {component.type === "INPUT" || component.type === "OUTPUT"
+                ? bit(value)
                 : component.type}
             </div>
           )}
@@ -156,6 +164,8 @@ const LogicGates = () => {
   };
 
   const changeValue = (r, col) => {
+    if (tool === "WIRE") return;
+
     setComponents(
       components.map((comp) =>
         comp.row === r && comp.col === col
