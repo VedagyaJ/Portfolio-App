@@ -1,6 +1,8 @@
 import { useState } from "react";
 import "./LogicGates.css";
 
+const CELL = 70;
+
 const GATES = {
   AND: (a, b) => a && b,
   OR: (a, b) => a || b,
@@ -177,7 +179,51 @@ const LogicGates = () => {
 
   return (
     <div>
-      <div className="circuit-grid">{cells}</div>
+      <div className="circuit-wrapper">
+        <div className="circuit-grid">{cells}</div>
+
+        <svg className="wires" width={12 * CELL} height={8 * CELL}>
+          {/* Arrows showing direction of wire */}
+          <defs>
+            <marker
+              id="arrow"
+              viewBox="0 0 10 10"
+              refX="5"
+              refY="5"
+              markerWidth="5"
+              markerHeight="5"
+              orient="auto"
+            >
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke" />
+            </marker>
+          </defs>
+
+          {/* Drawing the wires */}
+          {connections.map((conn, i) => {
+            const from = components.find((comp) => comp.id === conn.from);
+            const to = components.find((comp) => comp.id === conn.to);
+
+            const x1 = from.col * CELL + CELL / 2;
+            const y1 = from.row * CELL + CELL / 2;
+            const x2 = to.col * CELL + CELL / 2;
+            const y2 = to.row * CELL + CELL / 2;
+
+            // Arrow coords
+            const midX = (x1 + x2) / 2;
+            const midY = (y1 + y2) / 2;
+
+            return (
+              <polyline
+                key={i}
+                points={`${x1},${y1} ${midX},${midY} ${x2},${y2}`}
+                markerMid="url(#arrow)"
+                className={evaluateOutput(from) ? "wire on" : "wire"}
+              />
+            );
+          })}
+        </svg>
+      </div>
+
       <select
         value={tool}
         onChange={({ target }) => {

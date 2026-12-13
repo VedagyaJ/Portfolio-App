@@ -90,6 +90,12 @@ tr.current {
   font-weight: bold;
 } */
 
+.circuit-wrapper {
+  position: relative;
+  width: fit-content;
+}
+
+
 .circuit-grid {
   display: grid;
   grid-template-columns: repeat(12, 70px);
@@ -110,7 +116,26 @@ tr.current {
   cursor: pointer;
 }
 
+.wires {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.wire {
+  stroke: #000000;
+  stroke-width: 3;
+}
+
+.wire.on {
+  stroke: #e0a800;
+}
+
 .component {
+  position: relative;
+  z-index:1;
   width: 80%;
   height: 80%;
   display: flex;
@@ -135,6 +160,5 @@ tr.current {
 
 .component.on {
   background: #ffd84d;
-  border-color: #e0a800;
   box-shadow: 0 0 12px #ffd84d;
 }
