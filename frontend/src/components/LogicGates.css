@@ -127,6 +127,7 @@ tr.current {
 .wire {
   stroke: #000000;
   stroke-width: 3;
+  fill: none;
 }
 
 .wire.on {

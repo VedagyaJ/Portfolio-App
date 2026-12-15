@@ -22,6 +22,7 @@ const TOOLS = [
   "XOR",
   "OUTPUT",
   "WIRE",
+  "DELETE",
 ];
 
 const MAX_INPUTS = {
@@ -38,6 +39,7 @@ const MAX_INPUTS = {
 const bit = (v) => (v ? 1 : 0);
 
 const LogicGates = () => {
+  const [id, setId] = useState(3);
   const [components, setComponents] = useState([
     { id: 1, type: "INPUT", row: 2, col: 1, value: false },
     { id: 2, type: "AND", row: 3, col: 4 },
@@ -80,6 +82,15 @@ const LogicGates = () => {
         // If previous connection point has not been chosen, then choose it unless it is an output
       } else if (component.type === "OUTPUT") return;
       else setConnectFrom(component.id);
+    }
+
+    if (tool === "DELETE") {
+      setComponents(components.filter((comp) => comp.id !== component.id));
+      setConnections(
+        connections.filter(
+          (conn) => conn.from !== component.id && conn.to !== component.id,
+        ),
+      );
     }
 
     if (component.type === "INPUT") changeValue(component.row, component.col);
@@ -153,11 +164,12 @@ const LogicGates = () => {
     if (components.some((comp) => comp.row === r && comp.col === col)) return;
 
     const newComponent = {
-      id: components.at(-1).id + 1,
+      id,
       type: tool,
       row: r,
       col,
     };
+    setId(id + 1);
 
     if (newComponent.type === "INPUT") newComponent.value = false;
 
@@ -166,7 +178,7 @@ const LogicGates = () => {
   };
 
   const changeValue = (r, col) => {
-    if (tool === "WIRE") return;
+    if (tool === "WIRE" || tool === "DELETE") return;
 
     setComponents(
       components.map((comp) =>
