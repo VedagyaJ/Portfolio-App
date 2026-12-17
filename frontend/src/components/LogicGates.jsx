@@ -68,7 +68,8 @@ const LogicGates = () => {
         (conn) => conn.to === component.id,
       ).length;
 
-      if (connectFrom) {``
+      if (connectFrom) {
+        ``;
         if (incoming >= MAX_INPUTS[component.type]) {
           setConnectFrom(null);
           return;
@@ -113,7 +114,10 @@ const LogicGates = () => {
     while (toVisit.length > 0) {
       const checkId = toVisit.shift();
 
-      if (checkId === fromId) return true;
+      if (checkId === fromId) {
+        setConnectFrom(null);
+        return true;
+      }
 
       connections
         .filter((conn) => conn.from === checkId)
@@ -259,7 +263,6 @@ const LogicGates = () => {
           })}
         </svg>
       </div>
-
       <select
         value={tool}
         onChange={({ target }) => {
@@ -273,7 +276,7 @@ const LogicGates = () => {
           </option>
         ))}
       </select>
-      {JSON.stringify(connections)}
+      {JSON.stringify(connections)} connecting from:{connectFrom}
     </div>
   );
 };
