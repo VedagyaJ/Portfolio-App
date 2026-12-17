@@ -68,7 +68,7 @@ const LogicGates = () => {
         (conn) => conn.to === component.id,
       ).length;
 
-      if (connectFrom) {
+      if (connectFrom) {``
         if (incoming >= MAX_INPUTS[component.type]) {
           setConnectFrom(null);
           return;
@@ -78,7 +78,9 @@ const LogicGates = () => {
       // Connect if previous connection point as been chosen and it isn't connecting to an input
       if (connectFrom) {
         if (connectFrom === component.id) return;
+        else if (checkForLoops(connectFrom, component.id)) return;
         else createConnection(component.id, incoming);
+
         // If previous connection point has not been chosen, then choose it unless it is an output
       } else if (component.type === "OUTPUT") return;
       else setConnectFrom(component.id);
@@ -102,6 +104,28 @@ const LogicGates = () => {
       { from: connectFrom, to: clickedId, slot },
     ]);
     setConnectFrom(null);
+  };
+
+  const checkForLoops = (fromId, toId) => {
+    const visited = new Set();
+    const toVisit = [toId];
+
+    while (toVisit.length > 0) {
+      const checkId = toVisit.shift();
+
+      if (checkId === fromId) return true;
+
+      connections
+        .filter((conn) => conn.from === checkId)
+        .map((conn) => conn.to)
+        .forEach((connId) => {
+          if (!visited.has(connId)) toVisit.push(connId);
+        });
+
+      visited.add(checkId);
+    }
+
+    return false;
   };
 
   const evaluateOutput = (component) => {
